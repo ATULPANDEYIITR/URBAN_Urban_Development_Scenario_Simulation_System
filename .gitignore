@@ -2,30 +2,40 @@
 .DS_Store
 Thumbs.db
 
-# IDE
+# Editors
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Logs
-*.log
+# Build output
+/build/
+/build-*/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+Testing/
 
-# Environment files
-.env
-.env.*
-
-# C/C++
-build/
-cmake-build-*/
+# Compiled files
 *.o
 *.obj
 *.exe
 *.dll
 *.so
 *.a
+*.lib
 *.out
 
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
+# Logs and temporary output
+*.log
+*.tmp
+urban-report.json
+urban-report.csv
+
+# Environment files (keep the documented example)
+.env
+.env.*
+!.env.example
