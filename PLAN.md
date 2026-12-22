@@ -15,8 +15,17 @@
 - [x] Configure CI on Linux, Windows and macOS.
 - [x] Install the default parcel and model-factor CSV files with the executable.
 - [x] Document clean setup, execution, tests, factor calibration and local installation.
-- [ ] Run the v1.1.0 three-platform CI and release validations.
-- [ ] Publish the annotated v1.1.0 tag and GitHub Release.
+- [x] Pass v1.1.0 CI on Linux, Windows and macOS.
+- [x] Pass independent v1.1.0 release validations on Linux and Windows.
+- [x] Publish the annotated v1.1.0 tag and GitHub Release.
+
+## Release record
+
+- Release: `v1.1.0`
+- Release commit: `0af6bbeb66cf48b853e2ce07c11a2eb30a4b2eaa`
+- Main CI: [run 51088518046](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/actions/runs/51088518046)
+- Release validation and publishing: [run 51088518103](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/actions/runs/51088518103)
+- Published release: [URBAN v1.1.0](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/releases/tag/v1.1.0)
 
 ## Decisions
 
@@ -27,3 +36,7 @@
 - Require green and impervious fractions to sum to no more than one.
 - Preserve the existing synthetic demonstration dataset and v1.0 coefficients as the defaults.
 - Keep the product as a local CLI; no hosted web service or paid dependency is justified by the repository.
+
+## Future scope
+
+Calibration against approved municipal datasets, spatial analysis, network-capacity integration, temporal phasing and uncertainty modeling require additional authoritative inputs and are not represented as completed functionality in this release.
