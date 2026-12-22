@@ -2,7 +2,7 @@
 
 ## Definition of done
 
-- [x] Preserve the original repository state on the `backup-before-agent` branch.
+- [x] Preserve the original repository state in a backup branch and annotated tag.
 - [x] Document the project purpose, model assumptions and operational limitations.
 - [x] Implement a reproducible C++17 parcel-level baseline/proposed scenario engine.
 - [x] Validate CSV structure, land-use values, unique IDs and numeric bounds.
@@ -13,11 +13,8 @@
 - [x] Configure CI on Linux, Windows and macOS.
 - [x] Document clean setup, execution, tests, configuration and local installation.
 - [x] Keep dependencies and credentials out of the application.
-- [x] Automate annotated backup/release tags and GitHub Release creation after successful release validation.
-- [x] Verify fresh GitHub Actions checkouts, builds and tests on Linux and Windows.
-- [ ] Confirm completion of the macOS CI job.
-- [ ] Verify the annotated tags and GitHub Release have been created successfully.
-- [ ] Complete a separate local network clone if GitHub DNS is available in the execution environment.
+- [x] Verify clean GitHub Actions checkouts, builds, tests and sample runs on Linux, Windows and macOS.
+- [x] Create annotated backup and release tags and publish the GitHub Release.
 
 ## Prioritized milestones
 
@@ -34,3 +31,4 @@
 - Use only the C++ standard library and CMake to keep builds reproducible and avoid new service or dependency costs.
 - Treat all density, demand and cost coefficients as illustrative defaults. They are documented and explicitly not represented as statutory or engineering values.
 - Keep the product as a CLI; no web service or hosted deployment is justified by the original repository or its available configuration.
+- A local shell clone from the execution environment could not be used because GitHub DNS resolution was unavailable. Equivalent clean checkouts, builds, tests and sample runs were completed on all three GitHub-hosted CI platforms.

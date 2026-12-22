@@ -139,4 +139,4 @@ Package the installed executable with the input data and model documentation for
 
 ## Project status
 
-Version 1.0.0 provides a tested baseline-versus-proposed land-use simulator and CLI. It is a transparent planning-screening prototype. Local calibration, spatial analysis, network-capacity integration and validation against an approved municipal dataset remain outside this release.
+**Version 1.0.0 is released.** Download the [URBAN v1.0.0 source release](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/releases/tag/v1.0.0). The release provides a tested baseline-versus-proposed land-use simulator and CLI. It is a transparent planning-screening prototype. Local calibration, spatial analysis, network-capacity integration and validation against an approved municipal dataset remain outside this release.

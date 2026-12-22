@@ -1,40 +1,48 @@
 # Implementation progress
 
-## Baseline
+## Repository and baseline
 
 - Repository: `ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System`
 - Default branch: `main`
-- Starting commit: `d005607b1d4ef281322e8967908c88821db97480`
-- Initial state: five files, initialization-only C++ and Python programs, no tests, no CI, no issues, no pull requests and no releases.
-- Access: connected GitHub account has Admin, Maintain and Push permissions.
-- Backup branch: `backup-before-agent` points to the original commit.
+- Original commit: `d005607b1d4ef281322e8967908c88821db97480`
+- Original state: initialization-only C++ and Python programs; no tests, CI, issues, pull requests or releases.
+- Connected GitHub account had Admin, Maintain and Push permissions.
+- The original state is preserved on branch `backup-before-agent` and annotated tag `backup-before-agent`.
 
-## Completed in this run
+## Implemented
 
-- Implemented the C++17 urban land-use scenario engine and reports.
-- Added input validation, baseline/proposed calculations and a synthetic sample dataset.
-- Added text, JSON and CSV reports, test coverage and CMake install support.
-- Added arithmetic-overflow detection and corrected average accessibility for tiny positive areas.
-- Added regression tests for very large values, accumulation overflow and tiny positive denominators.
-- Added the `--version` command, with the version supplied by CMake.
+- Built a dependency-free C++17 parcel-level urban land-use scenario simulator.
+- Added six land-use classes and baseline-versus-proposed scenario comparison.
+- Added estimates for population, jobs, green space, impervious area, daily water, daily energy and indicative infrastructure costs in INR.
+- Added CSV input with quoted-field support, schema checks, duplicate-ID checks and numeric range validation.
+- Added explicit arithmetic-overflow detection and corrected average accessibility for tiny positive developable areas.
+- Added text, JSON and CSV output formats.
+- Added the `--help` and `--version` CLI options.
+- Added synthetic sample data, unit tests, CMake install support and cross-platform GitHub Actions workflows.
 - Added README, model documentation, PLAN, CHANGELOG, `.env.example` and updated `.gitignore`.
-- Added cross-platform CI and a release workflow that validates Ubuntu and Windows before creating annotated tags and a GitHub Release.
-- Updated GitHub Actions checkout to `actions/checkout@v7.0.1`.
-- Selected the supported `macos-15-intel` runner for the macOS CI job.
-- Earlier GitHub Actions run #2 passed on Ubuntu and Windows; macOS remained queued.
-- This commit's new CI and release workflows will verify the overflow regression tests and version command on clean GitHub-hosted runner checkouts.
+- Removed the unused initialization-only Python entry point.
 
-## Decisions and limitations
+## Release and CI verification
+
+- Release commit: `f0fc569c5a1f77441c586a338523bc9f6a674801`.
+- Annotated backup tag: `backup-before-agent` targets original commit `d005607b1d4ef281322e8967908c88821db97480`.
+- Annotated release tag: `v1.0.0` targets release commit `f0fc569c5a1f77441c586a338523bc9f6a674801`.
+- GitHub Release: [URBAN v1.0.0](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/releases/tag/v1.0.0).
+- Main CI run [51085479187](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/actions/runs/51085479187) completed successfully on Ubuntu, Windows and macOS Intel. Each platform passed configure, build, CTest, sample scenario and version-command checks.
+- Release validation run [51085479118](https://github.com/ATULPANDEYIITR/URBAN_Urban_Development_Scenario_Simulation_System/actions/runs/51085479118) completed successfully on Ubuntu and Windows before publishing the tags and release.
+- The release workflow initially failed because the runner had no Git committer identity. The workflow was corrected to configure the standard GitHub Actions bot identity, then rerun successfully.
+- The local execution environment could not resolve `github.com` for a separate shell clone. Fresh GitHub Actions checkouts were used instead and completed on all three platforms.
+- The published release contains source archives and release notes; no prebuilt binary assets were attached.
+
+## Technical decisions and limitations
 
 - C++17 remains the primary implementation language.
-- Model coefficients are transparent illustrative assumptions and require local calibration before real planning use.
-- The application is a local CLI. No cloud deployment, paid service, credentials or external runtime dependencies are needed.
-- No hosted deployment URL applies to this project.
-- Local `git clone` was blocked by DNS resolution for `github.com`; GitHub Actions performs clean checkout/build/test verification remotely.
-- The original commit remains preserved on the backup branch. The release workflow creates annotated tags only after its Linux and Windows release-validation jobs pass.
+- The project has no runtime third-party dependencies, credentials, paid services, database or cloud service.
+- The included dataset is synthetic; all densities, utility rates and cost coefficients are illustrative.
+- The tool does not model parcel geometry, network topology, statutory zoning, environmental permissions, project phasing or lifecycle engineering costs.
+- This is a local CLI application, so no hosted deployment URL applies.
+- No repository visibility or license setting was changed.
 
-## Pending verification
+## Remaining product work
 
-- Confirm the current CI run on Ubuntu, Windows and macOS.
-- Confirm the release workflow creates both annotated tags and the GitHub Release.
-- Record the resulting release tag and final CI status.
+The v1.0.0 implementation and release checklist are complete. Future model improvements require approved municipal inputs and local calibration, particularly for land-use density, water and energy benchmarks, infrastructure costs, zoning and network capacity. Spatial analysis and real municipal dataset validation are outside the current release.
