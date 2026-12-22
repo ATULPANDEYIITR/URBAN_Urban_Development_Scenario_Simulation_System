@@ -32,6 +32,7 @@ endif()
 add_executable(urban-sim main.cpp)
 target_link_libraries(urban-sim PRIVATE urban::core)
 target_compile_features(urban-sim PRIVATE cxx_std_17)
+target_compile_definitions(urban-sim PRIVATE URBAN_VERSION="${PROJECT_VERSION}")
 
 if(MSVC)
     target_compile_options(urban-sim PRIVATE /W4 /permissive-)

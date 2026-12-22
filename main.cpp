@@ -5,6 +5,11 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
+#ifndef URBAN_VERSION
+#define URBAN_VERSION "unknown"
+#endif
 
 namespace {
 
@@ -13,6 +18,7 @@ struct Options {
     std::string output_path;
     std::string format{"text"};
     bool help{false};
+    bool version{false};
 };
 
 void print_usage(std::ostream& output) {
@@ -22,6 +28,7 @@ void print_usage(std::ostream& output) {
            << "  -i, --input PATH       Input parcel CSV (default: data/city_parcels.csv)\n"
            << "  -o, --output PATH      Write the report to PATH instead of stdout\n"
            << "  -f, --format FORMAT    Report format: text, json or csv (default: text)\n"
+           << "  -V, --version          Show application version\n"
            << "  -h, --help             Show this help message\n";
 }
 
@@ -39,6 +46,8 @@ Options parse_options(int argc, char* argv[]) {
 
         if (argument == "-h" || argument == "--help") {
             options.help = true;
+        } else if (argument == "-V" || argument == "--version") {
+            options.version = true;
         } else if (argument == "-i" || argument == "--input") {
             options.input_path = next_value();
         } else if (argument == "-o" || argument == "--output") {
@@ -59,6 +68,10 @@ int main(int argc, char* argv[]) {
         const Options options = parse_options(argc, argv);
         if (options.help) {
             print_usage(std::cout);
+            return 0;
+        }
+        if (options.version) {
+            std::cout << "urban-sim " << URBAN_VERSION << '\n';
             return 0;
         }
 

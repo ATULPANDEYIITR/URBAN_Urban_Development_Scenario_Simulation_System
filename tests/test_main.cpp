@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -141,6 +142,30 @@ void test_accessibility_sensitivity() {
                  "accessibility factor remains within documented 0.80 to 1.00 range");
 }
 
+void test_extreme_values_and_tiny_area() {
+    const std::vector<urban::Parcel> overflowing_capacity = {
+        {"HUGE", std::numeric_limits<double>::max(), urban::LandUse::Residential,
+         urban::LandUse::Residential, 1.0, 0.5}
+    };
+    expect_throws([&]() { (void)urban::simulate(overflowing_capacity); },
+                  "simulation rejects derived capacity overflow");
+
+    const std::vector<urban::Parcel> overflowing_total = {
+        {"A", 1.0e308, urban::LandUse::GreenSpace, urban::LandUse::GreenSpace, 0.0, 0.5},
+        {"B", 1.0e308, urban::LandUse::GreenSpace, urban::LandUse::GreenSpace, 0.0, 0.5}
+    };
+    expect_throws([&]() { (void)urban::simulate(overflowing_total); },
+                  "simulation rejects accumulated area overflow");
+
+    const std::vector<urban::Parcel> tiny_area = {
+        {"TINY", std::numeric_limits<double>::min(), urban::LandUse::GreenSpace,
+         urban::LandUse::GreenSpace, 1.0, 1.0}
+    };
+    const auto tiny_result = urban::simulate(tiny_area);
+    expect_close(tiny_result.proposed.average_accessibility, 1.0,
+                 "small positive developable areas retain their accessibility score");
+}
+
 }  // namespace
 
 int main() {
@@ -150,6 +175,7 @@ int main() {
     test_simulation_metrics();
     test_input_edge_cases();
     test_accessibility_sensitivity();
+    test_extreme_values_and_tiny_area();
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";

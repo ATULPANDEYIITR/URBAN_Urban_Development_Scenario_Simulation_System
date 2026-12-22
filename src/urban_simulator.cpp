@@ -50,6 +50,22 @@ std::string lowercase(std::string value) {
     return value;
 }
 
+double checked_product(double left, double right, const std::string& metric, const std::string& parcel_id) {
+    const double result = left * right;
+    if (!std::isfinite(result)) {
+        throw std::overflow_error("numeric overflow while calculating " + metric + " for parcel " + parcel_id);
+    }
+    return result;
+}
+
+void checked_accumulate(double& total, double amount, const std::string& metric, const std::string& parcel_id) {
+    const double result = total + amount;
+    if (!std::isfinite(amount) || !std::isfinite(result)) {
+        throw std::overflow_error("numeric overflow while accumulating " + metric + " for parcel " + parcel_id);
+    }
+    total = result;
+}
+
 LandUseFactors factors_for(LandUse land_use) {
     // These are illustrative planning assumptions, not statutory planning standards.
     switch (land_use) {
@@ -121,31 +137,70 @@ ScenarioMetrics calculate_metrics(const std::vector<Parcel>& parcels, bool propo
     double accessibility_weighted_sum = 0.0;
 
     for (const Parcel& parcel : parcels) {
-        const double usable_area = parcel.area_hectares * parcel.developable_fraction;
+        const double usable_area = checked_product(
+            parcel.area_hectares, parcel.developable_fraction, "developable area", parcel.id);
         const LandUse use = proposed ? parcel.proposed_use : parcel.current_use;
         const LandUseFactors factors = factors_for(use);
         const double accessibility_multiplier = kAccessibilityBase + (kAccessibilityRange * parcel.accessibility);
 
-        metrics.total_area_hectares += parcel.area_hectares;
-        metrics.developable_area_hectares += usable_area;
-        metrics.population_capacity += usable_area * factors.population_per_hectare * accessibility_multiplier;
-        metrics.jobs_capacity += usable_area * factors.jobs_per_hectare * accessibility_multiplier;
-        metrics.green_space_hectares += usable_area * factors.green_fraction;
-        metrics.impervious_area_hectares += usable_area * factors.impervious_fraction;
-        metrics.infrastructure_cost_inr += usable_area * factors.infrastructure_cost_per_hectare_inr;
-        accessibility_weighted_sum += usable_area * parcel.accessibility;
+        checked_accumulate(metrics.total_area_hectares, parcel.area_hectares, "total area", parcel.id);
+        checked_accumulate(metrics.developable_area_hectares, usable_area, "developable area", parcel.id);
+        checked_accumulate(
+            metrics.population_capacity,
+            checked_product(checked_product(usable_area, factors.population_per_hectare, "population capacity", parcel.id),
+                            accessibility_multiplier, "population capacity", parcel.id),
+            "population capacity", parcel.id);
+        checked_accumulate(
+            metrics.jobs_capacity,
+            checked_product(checked_product(usable_area, factors.jobs_per_hectare, "jobs capacity", parcel.id),
+                            accessibility_multiplier, "jobs capacity", parcel.id),
+            "jobs capacity", parcel.id);
+        checked_accumulate(
+            metrics.green_space_hectares,
+            checked_product(usable_area, factors.green_fraction, "green-space area", parcel.id),
+            "green-space area", parcel.id);
+        checked_accumulate(
+            metrics.impervious_area_hectares,
+            checked_product(usable_area, factors.impervious_fraction, "impervious area", parcel.id),
+            "impervious area", parcel.id);
+        checked_accumulate(
+            metrics.infrastructure_cost_inr,
+            checked_product(usable_area, factors.infrastructure_cost_per_hectare_inr, "infrastructure cost", parcel.id),
+            "infrastructure cost", parcel.id);
+        checked_accumulate(
+            accessibility_weighted_sum,
+            checked_product(usable_area, parcel.accessibility, "accessibility weight", parcel.id),
+            "accessibility weight", parcel.id);
     }
 
-    if (metrics.developable_area_hectares > std::numeric_limits<double>::epsilon()) {
+    // A positive subnormal or very small developable area is still a valid denominator.
+    if (metrics.developable_area_hectares > 0.0) {
         metrics.average_accessibility = accessibility_weighted_sum / metrics.developable_area_hectares;
+        if (!std::isfinite(metrics.average_accessibility)) {
+            throw std::overflow_error("numeric overflow while calculating average accessibility");
+        }
     }
 
-    metrics.water_demand_litres_per_day =
-        (metrics.population_capacity * kWaterPerPersonLitresPerDay) +
-        (metrics.jobs_capacity * kWaterPerJobLitresPerDay);
-    metrics.energy_demand_kwh_per_day =
-        (metrics.population_capacity * kEnergyPerPersonKwhPerDay) +
-        (metrics.jobs_capacity * kEnergyPerJobKwhPerDay);
+    checked_accumulate(
+        metrics.water_demand_litres_per_day,
+        checked_product(metrics.population_capacity, kWaterPerPersonLitresPerDay,
+                        "water demand", "scenario"),
+        "water demand", "scenario");
+    checked_accumulate(
+        metrics.water_demand_litres_per_day,
+        checked_product(metrics.jobs_capacity, kWaterPerJobLitresPerDay,
+                        "water demand", "scenario"),
+        "water demand", "scenario");
+    checked_accumulate(
+        metrics.energy_demand_kwh_per_day,
+        checked_product(metrics.population_capacity, kEnergyPerPersonKwhPerDay,
+                        "energy demand", "scenario"),
+        "energy demand", "scenario");
+    checked_accumulate(
+        metrics.energy_demand_kwh_per_day,
+        checked_product(metrics.jobs_capacity, kEnergyPerJobKwhPerDay,
+                        "energy demand", "scenario"),
+        "energy demand", "scenario");
 
     return metrics;
 }
