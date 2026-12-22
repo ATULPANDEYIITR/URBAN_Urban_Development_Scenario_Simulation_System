@@ -68,6 +68,8 @@ jobs:
           set -euo pipefail
 
           git fetch --prune --tags origin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
             echo "::error::main moved after release validation; refusing to tag a stale commit."
             exit 1
