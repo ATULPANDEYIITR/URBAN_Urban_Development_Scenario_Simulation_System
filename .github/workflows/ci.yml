@@ -35,12 +35,12 @@ jobs:
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
 
-      - name: Run sample scenario
-        run: ./build/urban-sim --input data/city_parcels.csv --format json --output build/sample-report.json
+      - name: Run sample scenario with explicit factor file
+        run: ./build/urban-sim --input data/city_parcels.csv --factors data/land_use_factors.csv --format json --output build/sample-report.json
         if: runner.os != 'Windows'
 
       - name: Run sample scenario (Windows)
-        run: .\build\Release\urban-sim.exe --input data\city_parcels.csv --format json --output build\sample-report.json
+        run: .\build\Release\urban-sim.exe --input data\city_parcels.csv --factors data\land_use_factors.csv --format json --output build\sample-report.json
         if: runner.os == 'Windows'
 
       - name: Verify version command

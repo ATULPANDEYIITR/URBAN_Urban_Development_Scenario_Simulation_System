@@ -3,32 +3,27 @@
 ## Definition of done
 
 - [x] Preserve the original repository state in a backup branch and annotated tag.
-- [x] Document the project purpose, model assumptions and operational limitations.
-- [x] Implement a reproducible C++17 parcel-level baseline/proposed scenario engine.
-- [x] Validate CSV structure, land-use values, unique IDs and numeric bounds.
+- [x] Implement the C++17 baseline/proposed parcel-level scenario engine.
+- [x] Validate parcel CSV structure, land-use values, unique IDs and numeric bounds.
+- [x] Load all six land-use model factor records from an external CSV file.
+- [x] Validate model factors and reject invalid land-cover fractions and non-finite values.
+- [x] Support custom population, jobs, green, impervious, cost, water and energy factors by land-use class.
+- [x] Provide text, JSON and CSV reports with baseline, proposed and change results.
 - [x] Reject numeric overflow and test very small positive developable areas.
-- [x] Provide text, JSON and CSV reports with explicit units.
-- [x] Add command-line help and version reporting.
+- [x] Add command-line help, version reporting and custom factor-file selection.
 - [x] Add unit tests for parsing, validation, calculations and serialization.
 - [x] Configure CI on Linux, Windows and macOS.
-- [x] Document clean setup, execution, tests, configuration and local installation.
-- [x] Keep dependencies and credentials out of the application.
-- [x] Verify clean GitHub Actions checkouts, builds, tests and sample runs on Linux, Windows and macOS.
-- [x] Create annotated backup and release tags and publish the GitHub Release.
-
-## Prioritized milestones
-
-1. **P0 - Safety and baseline:** inspect repository state, confirm write access and preserve the starting point.
-2. **P1 - Core engine:** implement parcel input, validation, baseline/proposed metrics and deterministic calculations.
-3. **P2 - Usability:** add CLI options, output formats, example data and complete setup documentation.
-4. **P3 - Quality gates:** add unit tests, cross-platform CI and clean build/install instructions.
-5. **P4 - Release:** pass release validation on Linux and Windows, create annotated backup and release tags, and publish release notes.
+- [x] Install the default parcel and model-factor CSV files with the executable.
+- [x] Document clean setup, execution, tests, factor calibration and local installation.
+- [ ] Run the v1.1.0 three-platform CI and release validations.
+- [ ] Publish the annotated v1.1.0 tag and GitHub Release.
 
 ## Decisions
 
-- Keep the project centered on C++17 because the original repository is configured as a C++ project.
-- Remove the unused initialization-only Python entry point rather than maintain two competing application entry points.
-- Use only the C++ standard library and CMake to keep builds reproducible and avoid new service or dependency costs.
-- Treat all density, demand and cost coefficients as illustrative defaults. They are documented and explicitly not represented as statutory or engineering values.
-- Keep the product as a CLI; no web service or hosted deployment is justified by the original repository or its available configuration.
-- A local shell clone from the execution environment could not be used because GitHub DNS resolution was unavailable. Equivalent clean checkouts, builds, tests and sample runs were completed on all three GitHub-hosted CI platforms.
+- Keep the project centered on C++17 and the standard library.
+- Use CSV rather than a new JSON dependency for local factor calibration.
+- Require exactly one factor row for every supported land-use category.
+- Require non-negative finite densities, costs and resource intensities.
+- Require green and impervious fractions to sum to no more than one.
+- Preserve the existing synthetic demonstration dataset and v1.0 coefficients as the defaults.
+- Keep the product as a local CLI; no hosted web service or paid dependency is justified by the repository.

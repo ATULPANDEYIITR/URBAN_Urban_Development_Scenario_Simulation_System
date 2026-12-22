@@ -1,4 +1,4 @@
-name: Release v1.0.0
+name: Release v1.1.0
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: urban-release-v1.0.0
+  group: urban-release-v1.1.0
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
       - name: Run sample scenario
-        run: ./build/urban-sim --input data/city_parcels.csv --format json --output build/sample-report.json
+        run: ./build/urban-sim --input data/city_parcels.csv --factors data/land_use_factors.csv --format json --output build/sample-report.json
       - name: Verify version command
         run: ./build/urban-sim --version
 
@@ -44,12 +44,12 @@ jobs:
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
       - name: Run sample scenario
-        run: .\build\Release\urban-sim.exe --input data\city_parcels.csv --format json --output build\sample-report.json
+        run: .\build\Release\urban-sim.exe --input data\city_parcels.csv --factors data\land_use_factors.csv --format json --output build\sample-report.json
       - name: Verify version command
         run: .\build\Release\urban-sim.exe --version
 
   publish:
-    name: Create annotated tags and GitHub release
+    name: Create annotated release tag and GitHub release
     needs: [verify-ubuntu, verify-windows]
     runs-on: ubuntu-latest
     steps:
@@ -58,52 +58,36 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Create backup and release tags
+      - name: Create annotated release tag
         env:
           GH_TOKEN: ${{ github.token }}
-          BACKUP_COMMIT: d005607b1d4ef281322e8967908c88821db97480
-          RELEASE_TAG: v1.0.0
+          RELEASE_TAG: v1.1.0
         shell: bash
         run: |
           set -euo pipefail
-
           git fetch --prune --tags origin
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
             echo "::error::main moved after release validation; refusing to tag a stale commit."
             exit 1
           fi
 
-          if [[ "$(git rev-parse origin/backup-before-agent)" != "$BACKUP_COMMIT" ]]; then
-            echo "::error::backup-before-agent no longer points to the recorded original commit."
-            exit 1
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            existing_target="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+            if [[ "$existing_target" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $RELEASE_TAG exists but points to a different commit."
+              exit 1
+            fi
+          else
+            git tag -a "$RELEASE_TAG" "$GITHUB_SHA" -m "URBAN v1.1.0: configurable urban development scenario simulation."
           fi
 
-          ensure_annotated_tag() {
-            local tag_name="$1"
-            local target_sha="$2"
-            local tag_message="$3"
-
-            if git show-ref --verify --quiet "refs/tags/$tag_name"; then
-              local existing_target
-              existing_target="$(git rev-parse "refs/tags/$tag_name^{commit}")"
-              if [[ "$existing_target" != "$target_sha" ]]; then
-                echo "::error::Tag $tag_name exists but targets $existing_target, expected $target_sha."
-                return 1
-              fi
-            else
-              git tag -a "$tag_name" "$target_sha" -m "$tag_message"
-            fi
-          }
-
-          ensure_annotated_tag             "backup-before-agent"             "$BACKUP_COMMIT"             "Safety backup of URBAN before autonomous implementation."
-          ensure_annotated_tag             "$RELEASE_TAG"             "$GITHUB_SHA"             "URBAN v1.0.0: tested urban development scenario simulation system."
-
-          git push origin refs/tags/backup-before-agent "refs/tags/$RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "GitHub Release $RELEASE_TAG already exists; leaving it unchanged."
           else
-            gh release create "$RELEASE_TAG"               --title "URBAN v1.0.0"               --notes-file .github/release-notes-v1.0.0.md
+            gh release create "$RELEASE_TAG" --title "URBAN v1.1.0" --notes-file .github/release-notes-v1.1.0.md
           fi

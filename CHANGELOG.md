@@ -2,6 +2,22 @@
 
 All notable changes to URBAN are documented here.
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- External six-category land-use factor CSV configuration.
+- Per-land-use population, job, green-space, impervious-area and infrastructure-cost factors.
+- Per-land-use water and energy intensity factors.
+- `--factors` / `-m` command-line option.
+- Factor-table validation for required categories, duplicate rows, finite and non-negative coefficients, and land-cover fraction totals.
+- CMake installation of default parcel and factor datasets.
+- Proposed-minus-baseline change rows in CSV reports.
+
+### Changed
+- Updated JSON reports to include impervious-area and accessibility deltas.
+- Updated text reports to show impervious-area and average-accessibility changes.
+- Bumped application version to 1.1.0.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

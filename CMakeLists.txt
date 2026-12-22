@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(URBAN_Urban_Development_Scenario_Simulation_System
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "A transparent C++17 urban land-use scenario simulation tool"
     LANGUAGES CXX
 )
@@ -57,3 +57,7 @@ endif()
 install(TARGETS urban-sim
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+# Keep the default parcel and factor CSV files beside the installed prefix so
+# the documented default relative paths work when launched from that prefix.
+install(DIRECTORY data/ DESTINATION data)
