@@ -45,6 +45,19 @@ void write_metrics_json(std::ostringstream& output, const ScenarioMetrics& metri
            << "  }";
 }
 
+ScenarioMetrics calculate_change(const ScenarioMetrics& baseline, const ScenarioMetrics& proposed) {
+    ScenarioMetrics change;
+    change.population_capacity = proposed.population_capacity - baseline.population_capacity;
+    change.jobs_capacity = proposed.jobs_capacity - baseline.jobs_capacity;
+    change.green_space_hectares = proposed.green_space_hectares - baseline.green_space_hectares;
+    change.impervious_area_hectares = proposed.impervious_area_hectares - baseline.impervious_area_hectares;
+    change.water_demand_litres_per_day = proposed.water_demand_litres_per_day - baseline.water_demand_litres_per_day;
+    change.energy_demand_kwh_per_day = proposed.energy_demand_kwh_per_day - baseline.energy_demand_kwh_per_day;
+    change.infrastructure_cost_inr = proposed.infrastructure_cost_inr - baseline.infrastructure_cost_inr;
+    change.average_accessibility = proposed.average_accessibility - baseline.average_accessibility;
+    return change;
+}
+
 void write_metrics_csv(std::ostringstream& output, const std::string& scenario, const ScenarioMetrics& metrics) {
     output << scenario << ','
            << metrics.total_area_hectares << ','
@@ -70,24 +83,20 @@ std::string signed_value(double value, const std::string& suffix) {
 std::string render_report(const SimulationResult& result, const std::string& format) {
     std::ostringstream output;
     output << std::fixed << std::setprecision(2);
+    const ScenarioMetrics change = calculate_change(result.baseline, result.proposed);
 
     if (format == "json") {
         output << "{\n"
-               << "  \"model_version\": \"1.0.0\",\n"
+               << "  \"model_version\": \"1.1.0\",\n"
                << "  \"parcel_count\": " << result.parcel_count << ",\n"
                << "  \"units\": {\"area\": \"hectares\", \"water\": \"litres/day\", \"energy\": \"kWh/day\", \"cost\": \"INR\"},\n"
                << "  \"baseline\": ";
         write_metrics_json(output, result.baseline);
         output << ",\n  \"proposed\": ";
         write_metrics_json(output, result.proposed);
-        output << ",\n  \"change\": {\n"
-               << "    \"population_capacity\": " << (result.proposed.population_capacity - result.baseline.population_capacity) << ",\n"
-               << "    \"jobs_capacity\": " << (result.proposed.jobs_capacity - result.baseline.jobs_capacity) << ",\n"
-               << "    \"green_space_hectares\": " << (result.proposed.green_space_hectares - result.baseline.green_space_hectares) << ",\n"
-               << "    \"water_demand_litres_per_day\": " << (result.proposed.water_demand_litres_per_day - result.baseline.water_demand_litres_per_day) << ",\n"
-               << "    \"energy_demand_kwh_per_day\": " << (result.proposed.energy_demand_kwh_per_day - result.baseline.energy_demand_kwh_per_day) << ",\n"
-               << "    \"infrastructure_cost_inr\": " << (result.proposed.infrastructure_cost_inr - result.baseline.infrastructure_cost_inr) << "\n"
-               << "  },\n  \"notices\": [";
+        output << ",\n  \"change\": ";
+        write_metrics_json(output, change);
+        output << ",\n  \"notices\": [";
         for (std::size_t index = 0; index < result.notices.size(); ++index) {
             if (index != 0) output << ", ";
             output << '"' << json_escape(result.notices[index]) << '"';
@@ -100,6 +109,7 @@ std::string render_report(const SimulationResult& result, const std::string& for
         output << "scenario,total_area_hectares,developable_area_hectares,population_capacity,jobs_capacity,green_space_hectares,impervious_area_hectares,water_demand_litres_per_day,energy_demand_kwh_per_day,infrastructure_cost_inr,average_accessibility\n";
         write_metrics_csv(output, "baseline", result.baseline);
         write_metrics_csv(output, "proposed", result.proposed);
+        write_metrics_csv(output, "change", change);
         return output.str();
     }
 
@@ -125,12 +135,14 @@ std::string render_report(const SimulationResult& result, const std::string& for
     output << '\n';
     write_scenario("PROPOSED (scenario land use)", result.proposed);
     output << "\nCHANGE (proposed minus baseline)\n"
-           << "  Population capacity:       " << signed_value(result.proposed.population_capacity - result.baseline.population_capacity, " people") << '\n'
-           << "  Jobs capacity:             " << signed_value(result.proposed.jobs_capacity - result.baseline.jobs_capacity, " jobs") << '\n'
-           << "  Green space:               " << signed_value(result.proposed.green_space_hectares - result.baseline.green_space_hectares, " ha") << '\n'
-           << "  Water demand:              " << signed_value((result.proposed.water_demand_litres_per_day - result.baseline.water_demand_litres_per_day) / 1000.0, " m3/day") << '\n'
-           << "  Energy demand:             " << signed_value((result.proposed.energy_demand_kwh_per_day - result.baseline.energy_demand_kwh_per_day) / 1000.0, " MWh/day") << '\n'
-           << "  Infrastructure allowance:  INR " << signed_value((result.proposed.infrastructure_cost_inr - result.baseline.infrastructure_cost_inr) / 10000000.0, " crore") << '\n'
+           << "  Population capacity:       " << signed_value(change.population_capacity, " people") << '\n'
+           << "  Jobs capacity:             " << signed_value(change.jobs_capacity, " jobs") << '\n'
+           << "  Green space:               " << signed_value(change.green_space_hectares, " ha") << '\n'
+           << "  Impervious area:           " << signed_value(change.impervious_area_hectares, " ha") << '\n'
+           << "  Water demand:              " << signed_value(change.water_demand_litres_per_day / 1000.0, " m3/day") << '\n'
+           << "  Energy demand:             " << signed_value(change.energy_demand_kwh_per_day / 1000.0, " MWh/day") << '\n'
+           << "  Infrastructure allowance:  INR " << signed_value(change.infrastructure_cost_inr / 10000000.0, " crore") << '\n'
+           << "  Average accessibility:     " << signed_value(change.average_accessibility * 100.0, " percentage points") << '\n'
            << "\nNOTICES\n";
     for (const std::string& notice : result.notices) {
         output << "  - " << notice << '\n';

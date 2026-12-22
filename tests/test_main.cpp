@@ -35,6 +35,17 @@ void expect_throws(Function function, const std::string& description) {
     }
 }
 
+std::string factor_csv() {
+    return
+        "land_use,population_per_hectare,jobs_per_hectare,green_fraction,impervious_fraction,infrastructure_cost_per_hectare_inr,water_litres_per_person_day,water_litres_per_job_day,energy_kwh_per_person_day,energy_kwh_per_job_day\n"
+        "residential,300,10,0.20,0.50,15000000,100,20,3,8\n"
+        "commercial,5,140,0.10,0.78,20000000,135,35,2.4,7\n"
+        "industrial,2,55,0.12,0.70,25000000,135,35,2.4,7\n"
+        "green_space,0,0,0.88,0.04,2500000,135,35,2.4,7\n"
+        "infrastructure,1,8,0.20,0.55,18000000,135,35,2.4,7\n"
+        "mixed_use,140,80,0.22,0.58,22000000,135,35,2.4,7\n";
+}
+
 void test_csv_parser() {
     std::istringstream input("id,name,note\r\n1,\"Central, East\",\"said \"\"hello\"\"\"\r\n2,plain,\"two\nlines\"\r\n");
     const auto rows = urban::parse_csv(input);
@@ -84,6 +95,54 @@ void test_parcel_loading_and_validation() {
     expect_throws([&]() { (void)urban::load_parcels(duplicate_ids); }, "loader rejects duplicate identifiers");
 }
 
+void test_model_factor_loading() {
+    std::istringstream input(factor_csv());
+    const urban::ModelConfig config = urban::load_model_config(input);
+    const auto result = urban::simulate({
+        {"CAL", 1.0, urban::LandUse::Residential, urban::LandUse::Residential, 1.0, 0.5}
+    }, config);
+
+    expect_close(result.proposed.population_capacity, 270.0, "custom residential population density is applied");
+    expect_close(result.proposed.jobs_capacity, 9.0, "custom employment density is applied");
+    expect_close(result.proposed.green_space_hectares, 0.20, "custom green-space fraction is applied");
+    expect_close(result.proposed.impervious_area_hectares, 0.50, "custom impervious fraction is applied");
+    expect_close(result.proposed.infrastructure_cost_inr, 15000000.0, "custom infrastructure allowance is applied");
+    expect_close(result.proposed.water_demand_litres_per_day, 27000.0 + 180.0,
+                 "custom residential water intensities are applied");
+    expect_close(result.proposed.energy_demand_kwh_per_day, 810.0 + 72.0,
+                 "custom residential energy intensities are applied");
+}
+
+void test_model_factor_validation() {
+    std::istringstream duplicate(factor_csv() +
+        "residential,300,10,0.20,0.50,15000000,100,20,3,8\n");
+    expect_throws([&]() { (void)urban::load_model_config(duplicate); },
+                  "factor loader rejects duplicate land-use categories");
+
+    std::string incomplete = factor_csv();
+    const auto last = incomplete.rfind("mixed_use,");
+    incomplete.erase(last);
+    std::istringstream missing(incomplete);
+    expect_throws([&]() { (void)urban::load_model_config(missing); },
+                  "factor loader requires all six categories");
+
+    std::string invalid_fraction = factor_csv();
+    const auto row = invalid_fraction.find("residential,300,10,0.20,0.50");
+    invalid_fraction.replace(row, std::string("residential,300,10,0.20,0.50").size(),
+                             "residential,300,10,0.80,0.50");
+    std::istringstream invalid(invalid_fraction);
+    expect_throws([&]() { (void)urban::load_model_config(invalid); },
+                  "factor loader rejects land-cover fractions that sum above one");
+
+    std::string negative_rate = factor_csv();
+    const auto rate = negative_rate.find("residential,300,10,0.20,0.50,15000000,100");
+    negative_rate.replace(rate, std::string("residential,300,10,0.20,0.50,15000000,100").size(),
+                          "residential,300,10,0.20,0.50,15000000,-100");
+    std::istringstream negative(negative_rate);
+    expect_throws([&]() { (void)urban::load_model_config(negative); },
+                  "factor loader rejects negative resource rates");
+}
+
 void test_simulation_metrics() {
     const std::vector<urban::Parcel> parcels = {
         {"R-1", 1.0, urban::LandUse::Residential, urban::LandUse::GreenSpace, 1.0, 0.5}
@@ -101,11 +160,19 @@ void test_simulation_metrics() {
     const auto json = urban::render_report(result, "json");
     expect(json.find("\"baseline\"") != std::string::npos, "JSON report contains baseline");
     expect(json.find("\"proposed\"") != std::string::npos, "JSON report contains proposed scenario");
+    expect(json.find("\"change\"") != std::string::npos, "JSON report contains scenario change");
+    expect(json.find("\"impervious_area_hectares\": -0.58") != std::string::npos,
+           "JSON change report contains impervious-area delta");
     expect(json.find("\"notices\"") != std::string::npos, "JSON report contains notices");
 
     const auto csv = urban::render_report(result, "csv");
     expect(csv.find("baseline,") != std::string::npos, "CSV report contains baseline row");
     expect(csv.find("proposed,") != std::string::npos, "CSV report contains proposed row");
+    expect(csv.find("change,") != std::string::npos, "CSV report contains change row");
+
+    const auto text = urban::render_report(result, "text");
+    expect(text.find("Impervious area:") != std::string::npos, "text change report includes impervious-area delta");
+    expect(text.find("Average accessibility:") != std::string::npos, "text change report includes accessibility delta");
 }
 
 void test_input_edge_cases() {
@@ -172,6 +239,8 @@ int main() {
     test_csv_parser();
     test_land_use_parser();
     test_parcel_loading_and_validation();
+    test_model_factor_loading();
+    test_model_factor_validation();
     test_simulation_metrics();
     test_input_edge_cases();
     test_accessibility_sensitivity();

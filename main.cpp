@@ -15,6 +15,7 @@ namespace {
 
 struct Options {
     std::string input_path{"data/city_parcels.csv"};
+    std::string factors_path{"data/land_use_factors.csv"};
     std::string output_path;
     std::string format{"text"};
     bool help{false};
@@ -26,6 +27,7 @@ void print_usage(std::ostream& output) {
            << "Usage: urban-sim [options]\n\n"
            << "Options:\n"
            << "  -i, --input PATH       Input parcel CSV (default: data/city_parcels.csv)\n"
+           << "  -m, --factors PATH     Land-use model factor CSV (default: data/land_use_factors.csv)\n"
            << "  -o, --output PATH      Write the report to PATH instead of stdout\n"
            << "  -f, --format FORMAT    Report format: text, json or csv (default: text)\n"
            << "  -V, --version          Show application version\n"
@@ -50,6 +52,8 @@ Options parse_options(int argc, char* argv[]) {
             options.version = true;
         } else if (argument == "-i" || argument == "--input") {
             options.input_path = next_value();
+        } else if (argument == "-m" || argument == "--factors") {
+            options.factors_path = next_value();
         } else if (argument == "-o" || argument == "--output") {
             options.output_path = next_value();
         } else if (argument == "-f" || argument == "--format") {
@@ -79,9 +83,14 @@ int main(int argc, char* argv[]) {
         if (!input) {
             throw std::runtime_error("cannot open input file: " + options.input_path);
         }
+        std::ifstream factors_input(options.factors_path);
+        if (!factors_input) {
+            throw std::runtime_error("cannot open model factor file: " + options.factors_path);
+        }
 
         const std::vector<urban::Parcel> parcels = urban::load_parcels(input);
-        const urban::SimulationResult result = urban::simulate(parcels);
+        const urban::ModelConfig config = urban::load_model_config(factors_input);
+        const urban::SimulationResult result = urban::simulate(parcels, config);
         const std::string report = urban::render_report(result, options.format);
 
         if (options.output_path.empty()) {

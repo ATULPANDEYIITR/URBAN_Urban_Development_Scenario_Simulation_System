@@ -1,0 +1,7 @@
+land_use,population_per_hectare,jobs_per_hectare,green_fraction,impervious_fraction,infrastructure_cost_per_hectare_inr,water_litres_per_person_day,water_litres_per_job_day,energy_kwh_per_person_day,energy_kwh_per_job_day
+residential,220,8,0.18,0.62,12000000,135,35,2.4,7
+commercial,5,140,0.10,0.78,20000000,135,35,2.4,7
+industrial,2,55,0.12,0.70,25000000,135,35,2.4,7
+green_space,0,0,0.88,0.04,2500000,135,35,2.4,7
+infrastructure,1,8,0.20,0.55,18000000,135,35,2.4,7
+mixed_use,140,80,0.22,0.58,22000000,135,35,2.4,7
