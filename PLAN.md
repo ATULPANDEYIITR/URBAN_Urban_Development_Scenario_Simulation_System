@@ -2,25 +2,30 @@
 
 ## Definition of done
 
-- [x] Preserve the original repository state in a backup ref before implementation.
+- [x] Preserve the original repository state on the `backup-before-agent` branch.
 - [x] Document the project purpose, model assumptions and operational limitations.
 - [x] Implement a reproducible C++17 parcel-level baseline/proposed scenario engine.
 - [x] Validate CSV structure, land-use values, unique IDs and numeric bounds.
+- [x] Reject numeric overflow and test very small positive developable areas.
 - [x] Provide text, JSON and CSV reports with explicit units.
+- [x] Add command-line help and version reporting.
 - [x] Add unit tests for parsing, validation, calculations and serialization.
-- [x] Configure cross-platform CI for build and tests.
+- [x] Configure CI on Linux, Windows and macOS.
 - [x] Document clean setup, execution, tests, configuration and local installation.
 - [x] Keep dependencies and credentials out of the application.
-- [ ] Verify the result through a fresh network clone and remote CI run.
-- [ ] Create the requested annotated backup tag and a release tag.
+- [x] Automate annotated backup/release tags and GitHub Release creation after successful release validation.
+- [x] Verify fresh GitHub Actions checkouts, builds and tests on Linux and Windows.
+- [ ] Confirm completion of the macOS CI job.
+- [ ] Verify the annotated tags and GitHub Release have been created successfully.
+- [ ] Complete a separate local network clone if GitHub DNS is available in the execution environment.
 
 ## Prioritized milestones
 
-1. **P0 - Safety and baseline:** inspect repository state, confirm write access, preserve the starting point and record current limitations.
+1. **P0 - Safety and baseline:** inspect repository state, confirm write access and preserve the starting point.
 2. **P1 - Core engine:** implement parcel input, validation, baseline/proposed metrics and deterministic calculations.
 3. **P2 - Usability:** add CLI options, output formats, example data and complete setup documentation.
 4. **P3 - Quality gates:** add unit tests, cross-platform CI and clean build/install instructions.
-5. **P4 - Final verification:** clean clone, full build/test/run, successful CI, backup/release tags.
+5. **P4 - Release:** pass release validation on Linux and Windows, create annotated backup and release tags, and publish release notes.
 
 ## Decisions
 

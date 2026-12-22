@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -41,4 +41,12 @@ jobs:
 
       - name: Run sample scenario (Windows)
         run: .\build\Release\urban-sim.exe --input data\city_parcels.csv --format json --output build\sample-report.json
+        if: runner.os == 'Windows'
+
+      - name: Verify version command
+        run: ./build/urban-sim --version
+        if: runner.os != 'Windows'
+
+      - name: Verify version command (Windows)
+        run: .\build\Release\urban-sim.exe --version
         if: runner.os == 'Windows'

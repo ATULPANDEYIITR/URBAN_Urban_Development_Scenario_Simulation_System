@@ -38,6 +38,8 @@ Infrastructure allowance is `usable area × indicative cost per hectare`. It rep
 
 All factors are illustrative defaults embedded in version 1.0.0. They should be replaced or calibrated with locally approved planning standards, census data, utility benchmarks, land values and engineering estimates before operational or policy use.
 
+The engine checks each multiplication and accumulation used to derive metrics. If a finite input creates a non-finite result, the simulation stops with a numeric-overflow error rather than serializing an invalid number. Accessibility is calculated for every strictly positive developable-area denominator, not only denominators larger than machine epsilon.
+
 ## Known limitations
 
 - The model does not represent parcel geometry, adjacency, road networks, travel times or spatial constraints.

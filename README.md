@@ -11,7 +11,9 @@ The repository is intentionally dependency-free. The included city dataset is sy
 - Apply developable-area and relative-accessibility factors.
 - Estimate population and job capacity, green and impervious area, daily water and energy demand, and indicative infrastructure allowances.
 - Validate required CSV columns, numeric ranges, duplicate identifiers, malformed quoting and unsupported land-use classes.
+- Detect arithmetic overflow instead of emitting invalid numeric output.
 - Export reports as readable text, JSON or CSV.
+- Report the compiled application version through `--version`.
 - Run automated unit tests with CTest.
 
 ## Requirements
@@ -44,12 +46,14 @@ Specify the input CSV and report format:
 ```bash
 ./build/urban-sim --input data/city_parcels.csv --format json
 ./build/urban-sim --input data/city_parcels.csv --format csv --output build/scenario-report.csv
+./build/urban-sim --version
 ```
 
 Windows example:
 
 ```powershell
 .\build\Release\urban-sim.exe --input data\city_parcels.csv --format json --output build\scenario-report.json
+.\build\Release\urban-sim.exe --version
 ```
 
 Options:
@@ -59,6 +63,7 @@ Options:
 | `-i`, `--input PATH` | Input parcel CSV. Defaults to `data/city_parcels.csv`. |
 | `-o`, `--output PATH` | Write output to a file. Defaults to standard output. |
 | `-f`, `--format FORMAT` | `text`, `json` or `csv`. Defaults to `text`. |
+| `-V`, `--version` | Display the compiled application version. |
 | `-h`, `--help` | Display command help. |
 
 The process returns exit code `0` on success and `1` on input, validation or output errors.
@@ -79,6 +84,8 @@ P-002,4.5,commercial,green_space,0.85,0.92
 
 All model factors are illustrative assumptions, not statutory standards or site-specific engineering values. Accessibility is a relative 0-to-1 score; its multiplier ranges from 0.80 to 1.00. Water and energy demand are linear screening estimates. Infrastructure costs are broad allowances in Indian rupees.
 
+The model rejects inputs whose derived metrics exceed the finite numeric range supported by the implementation. Very small positive developable areas are retained when calculating accessibility.
+
 The model does not have parcel geometry, zoning data, utility-network capacities, transport-network data, environmental constraints, demographic forecasts or project phasing. It cannot determine regulatory compliance, infrastructure adequacy or investment feasibility. Review [docs/MODEL.md](docs/MODEL.md) before using results in planning decisions.
 
 ## Tests
@@ -87,7 +94,7 @@ The model does not have parcel geometry, zoning data, utility-network capacities
 ctest --test-dir build --build-config Release --output-on-failure
 ```
 
-The test executable covers CSV quoting and malformed input, land-use parsing, input validation, capacity calculations, accessibility sensitivity and report generation.
+The test executable covers CSV quoting and malformed input, land-use parsing, input validation, capacity calculations, accessibility sensitivity, extreme numeric values and report generation.
 
 ## Architecture
 
@@ -117,7 +124,7 @@ URBAN is a local command-line application. CMake defines an install target:
 cmake --install build --prefix ./install
 ```
 
-Package the installed executable with the input data and model documentation for distribution. No hosted deployment is configured because the application has no server interface, database or cloud dependency. The repository CI workflow builds and tests on Linux, Windows and macOS.
+Package the installed executable with the input data and model documentation for distribution. No hosted deployment is configured because the application has no server interface, database or cloud dependency. The repository CI workflow builds and tests on Linux, Windows and macOS. Successful release validation on Linux and Windows creates annotated Git tags and a GitHub Release.
 
 ## Troubleshooting
 
@@ -127,6 +134,7 @@ Package the installed executable with the input data and model documentation for
 - **Missing CSV column:** check that all six required headers are present; column order does not matter.
 - **Invalid land use:** use one of the six supported values listed above.
 - **Invalid numeric value:** ensure area is positive and finite, and the two fractions/scores are between 0 and 1.
+- **Numeric overflow:** reduce unrealistic parcel areas or use more appropriate input units; the application stops rather than emitting infinite values.
 - **Output write error:** choose an existing writable directory for `--output`.
 
 ## Project status
